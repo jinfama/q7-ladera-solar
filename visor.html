@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Agrario de Am&eacute;rica Latina</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23D4A032'/%3E%3Cpath d='M12 4v16M8 12c0-2 2-4 4-4M16 12c0-2-2-4-4-4M8 8c0-2 2-4 4-4M16 8c0-2-2-4-4-4' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=20260908b">
+<link rel="stylesheet" href="css/provenance.css?v=20260908b">
+<link rel="stylesheet" href="css/visor5.css?v=20261203d">
+<link rel="stylesheet" href="css/wiki.css?v=20261203b">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+</head>
+<body class="v5">
+
+<!-- Indicador de carga. No es una portada: no tiene boton de entrada y boot.js
+     lo retira solo en cuanto la aplicacion esta en pie. -->
+<div class="loading-screen" id="boot-screen" role="status" aria-live="polite">
+    <div class="loading-title" data-t>Atlas Agrario de Am&eacute;rica Latina</div>
+    <div class="loading-sub" data-t>Cargando datos&hellip;</div>
+    <div class="loading-bar"></div>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- App -->
+<div id="app">
+    <!-- ======== Barra izquierda: temas (v2, 1-dic-2026) ======== -->
+    <nav class="sidebar v5-rail" aria-label="Estad&iacute;sticas" data-t-aria>
+        <a class="v5-brand" href="index.html" title="Portada del Atlas Agrario de Am&eacute;rica Latina" data-t-title>
+            <span class="v5-brand__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="v5-brand__txt" data-t-html>Atlas Agrario<br>de Am&eacute;rica Latina</span>
+        </a>
+        <p class="v5-rail__k" data-t>Estad&iacute;sticas</p>
+        <div class="sb-categories" id="sidebar"></div>
+        <button class="sb-info-btn about-toggle-btn" id="btn-info" data-action="about" title="Equipo, m&eacute;todo, cobertura y publicaciones" aria-label="Informaci&oacute;n del atlas" data-t-title data-t-aria>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v6M12 7.6v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="sb-info-label" data-t>Info</span>
+        </button>
+    </nav>
+
+    <!-- ======== Indicadores del tema ======== -->
+    <aside class="v5-sub" id="v5-sub" aria-labelledby="v5-sub-title">
+        <header class="v5-sub__cab">
+            <p class="v5-k" id="v5-sub-kicker" data-t>Estad&iacute;sticas</p>
+            <h2 class="v5-sub__title" id="v5-sub-title">&hellip;</h2>
+            <p class="v5-sub__lead" id="v5-sub-lead"></p>
+        </header>
+        <div class="v5-sub__body" id="v5-sub-body"></div>
+        <button class="v5-sub__fold" id="v5-sub-fold" type="button" aria-controls="v5-sub" aria-expanded="true" title="Ocultar la lista de indicadores" data-t-title>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+    </aside>
+
+    <!-- Hidden indicator panel (populated by JS, used as data source for dropdown) -->
+    <aside class="ind-panel hidden" id="ind-panel"></aside>
+
+    <!-- Main content area -->
+    <div class="main">
+        <!-- ======== Cabecera: qu&eacute; se ve y con qu&eacute; vista ======== -->
+        <header class="query-bar v5-head">
+            <button class="v5-head__unfold" id="v5-sub-unfold" type="button" aria-controls="v5-sub" title="Mostrar la lista de indicadores" data-t-title hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <div class="v5-head__txt">
+                <p class="v5-head__kick"><i class="v5-head__dot" aria-hidden="true"></i><span id="category-label" data-t>Cultivos</span><span class="v5-head__sep" aria-hidden="true">&middot;</span><span id="v5-head-group"></span></p>
+                <h1 class="v5-head__title">
+                    <span class="v5-head__title-t" id="indicator-label" data-t>Producci&oacute;n</span>
+                    <button class="query-icon-btn indicator-info-btn" id="btn-indicator-info" type="button" aria-label="Informaci&oacute;n del indicador" data-t-aria data-info="">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10v7M12 7h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+                    </button>
+                </h1>
+                <p class="v5-head__meta" id="v5-head-meta"></p>
+                <p class="v5-head__aviso" id="v5-head-aviso" tabindex="0" hidden></p>
+            </div>
+            <div class="v5-head__tools">
+                <div class="view-switcher" id="view-switcher" role="tablist" aria-label="Vista" data-t-aria></div>
+                <button class="query-icon-btn panel-toggle-btn v5-opc-btn" id="btn-toggle-panel" type="button" title="Opciones (tecla O)" aria-label="Abrir opciones" data-t-title data-t-aria>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span data-t>Opciones</span>
+                </button>
+            </div>
+            <!-- La categor&iacute;a se cambia en la barra izquierda; este bot&oacute;n queda oculto porque app.js lo rellena -->
+            <div class="query-segment query-cat-segment" hidden>
+                <button class="query-btn query-cat-btn" id="query-cat" tabindex="-1"><svg class="query-cat-icon" viewBox="0 0 24 24" id="query-cat-icon"></svg></button>
+                <div class="query-dropdown" id="query-cat-dropdown"></div>
+            </div>
+        </header>
+        <div class="v5-selrow" id="v5-selrow">
+            <div class="selection-bar" id="selection-bar"></div>
+        </div>
+
+        <!-- Visualization panels -->
+        <div class="viz-container">
+
+
+            <div class="viz-panel active" id="panel-map">
+                <div class="map-container" id="map-container" style="flex:1; border-right:1px solid var(--c-border); position:relative;">
+                    <div class="map-year" id="map-year"></div>
+                    <!-- Titulo, ambito, ano y fuente dentro del lienzo: una captura
+                         del mapa tiene que entenderse sin la pagina alrededor. -->
+                    <div class="map-caption" id="map-caption">
+                        <div class="map-caption-title" id="map-caption-title"></div>
+                        <div class="map-caption-sub" id="map-caption-sub"></div>
+                    </div>
+                    <div class="map-canvas-source" id="map-canvas-source"></div>
+                    <div class="v5-headline" id="v5-headline" hidden>
+                        <p class="v5-headline__k" id="v5-headline-k" data-t>Am&eacute;rica Latina</p>
+                        <p class="v5-headline__v"><span id="v5-headline-v"></span> <small id="v5-headline-u"></small></p>
+                        <svg class="v5-headline__spark" id="v5-headline-spark" viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+                        <p class="v5-headline__r" id="v5-headline-r"></p>
+                    </div>
+                    <svg class="map-svg" id="map-svg"></svg>
+                    <div class="map-legend" id="map-legend"></div>
+                </div>
+                <div class="map-container" id="map-container-2" style="flex:1; display:none; position:relative;">
+                    <div class="map-year" id="map-year-2"></div>
+                    <svg class="map-svg" id="map-svg-2"></svg>
+                    <button id="btn-close-compare" style="position:absolute; top:12px; right:16px; padding:4px 10px; background:var(--c-bg); border:1px solid var(--c-border); cursor:pointer; border-radius:0; font-size:11px; z-index:10; opacity:0.7;" title="Cerrar comparación" data-t-title>&times;</button>
+                </div>
+            </div>
+            <div class="viz-panel" id="panel-trend">
+                <div class="chart-container" id="trend-chart-container">
+                    <svg class="chart-svg" id="trend-svg"></svg>
+                    <div class="chart-empty" id="trend-empty" data-t>Selecciona uno o m&aacute;s pa&iacute;ses para ver la evoluci&oacute;n</div>
+                </div>
+            </div>
+            <div class="viz-panel" id="panel-treemap">
+                <div class="treemap-container" id="treemap-container">
+                    <div class="treemap-header" id="treemap-header"></div>
+                    <div class="treemap-chart" id="treemap-chart"></div>
+                </div>
+            </div>
+            <div class="viz-panel" id="panel-ranking">
+                <div class="ranking-container" id="ranking-container"></div>
+            </div>
+            <div class="viz-panel" id="panel-table">
+                <div class="table-container" id="table-container"></div>
+            </div>
+            <div class="viz-panel" id="panel-bilateral">
+                <div class="bilateral-controls" id="bilateral-controls">
+                    <div class="bc-group">
+                        <label class="bc-label" data-t>EXPORTADOR</label>
+                        <select class="bc-select" id="bc-exporter"></select>
+                    </div>
+                    <button class="bc-swap" id="bc-swap" type="button" title="Ver importaciones" data-t-title>&#8644;</button>
+                    <div class="bc-modo" id="bc-modo" role="group"></div>
+                </div>
+                <div class="bilateral-container" id="bilateral-container" style="flex:1; position:relative;">
+                    <div class="map-year" id="bilateral-year"></div>
+                    <svg class="map-svg" id="bilateral-svg"></svg>
+                    <div class="map-legend" id="bilateral-legend"></div>
+                    <div class="bilateral-info" id="bilateral-info"></div>
+                </div>
+            </div>
+            <div class="viz-panel" id="panel-country">
+                <div class="country-panel-container" id="country-panel-container"></div>
+            </div>
+            <div class="viz-panel" id="panel-wiki">
+                <div class="wiki-container" id="wiki-container"></div>
+            </div>
+            <div class="viz-panel" id="panel-about">
+                <div class="about-container" id="about-container">
+                    <div class="about-content info-v2">
+                        <header class="info-cab">
+                            <div class="info-cab__txt">
+                                <p class="info-k" data-t>Informaci&oacute;n</p>
+                                <h1 data-t>Atlas Agrario de Am&eacute;rica Latina</h1>
+                                <p class="about-lead" data-t>Datos hist&oacute;ricos de cultivos, uso del suelo, ganader&iacute;a y comercio agrario de Am&eacute;rica Latina, copiados de la base agraria del proyecto: el visor no estima nada. Aqu&iacute;: qui&eacute;n lo hace, qu&eacute; cubre y qu&eacute; se ha publicado.</p>
+                            </div>
+                        </header>
+                        <div class="about-nav" id="about-nav" role="tablist">
+                            <button class="about-nav-btn active" data-section="equipo" role="tab" data-t>Equipo</button>
+                            <button class="about-nav-btn" data-section="cobertura" role="tab" data-t>Cobertura</button>
+                            <button class="about-nav-btn" data-section="publicaciones" role="tab" data-t>Publicaciones</button>
+                            <button class="about-nav-btn about-nav-btn--ir" data-goto="wiki" title="Abre la vista Metodolog&iacute;a" data-t-title><span data-t>Metodolog&iacute;a</span> <span aria-hidden="true">&rarr;</span></button>
+                        </div>
+                        <div class="about-section active" id="about-equipo">
+                            <div class="eq-lamina" id="eq-lamina">
+                                <figure class="eq" tabindex="0" style="--i:0">
+                                    <div class="eq__foto"><img src="img/juaninfante.jpg" alt="Juan Infante-Amate" loading="lazy"></div>
+                                    <figcaption>
+                                        <span class="eq__n">I</span>
+                                        <b class="eq__nom">Juan Infante-Amate</b>
+                                        <span class="eq__inst" data-t>Universidad de Granada</span>
+                                        <span class="eq__campo" data-t>Historia ambiental y econ&oacute;mica agraria</span>
+                                        <span class="eq__links"><a href="assets/cv/infante_CV_extended_ES.pdf" target="_blank" rel="noopener" title="CV" aria-label="CV"><img src="assets/img/team/cv-1.png" alt=""></a>
+                                        <a href="https://scholar.google.com/citations?user=s89YchgAAAAJ" target="_blank" rel="noopener" title="Google Scholar" aria-label="Google Scholar"><img src="assets/img/team/google-scholar-1.png" alt=""></a>
+                                        <a href="https://www.researchgate.net/profile/Juan-Infante-Amate" target="_blank" rel="noopener" title="ResearchGate" aria-label="ResearchGate"><img src="assets/img/team/ResearchGate_icon_SVG.svg.png" alt=""></a>
+                                        <a href="https://www.ugr.es/en/staff/juan-infante-amate" target="_blank" rel="noopener" title="Web" aria-label="Web"><img src="assets/img/team/web.png" alt=""></a></span>
+                                    </figcaption>
+                                </figure>
+                                <figure class="eq" tabindex="0" style="--i:1">
+                                    <div class="eq__foto"><img src="img/eduardo.jpg" alt="Eduardo Aguilera" loading="lazy"></div>
+                                    <figcaption>
+                                        <span class="eq__n">II</span>
+                                        <b class="eq__nom">Eduardo Aguilera</b>
+                                        <span class="eq__inst">CSIC &middot; IEGD</span>
+                                        <span class="eq__campo" data-t>Agroecolog&iacute;a y cambio clim&aacute;tico</span>
+                                        <span class="eq__links"><a href="https://scholar.google.es/citations?user=3c01eqQAAAAJ" target="_blank" rel="noopener" title="Google Scholar" aria-label="Google Scholar"><img src="assets/img/team/google-scholar-1.png" alt=""></a>
+                                        <a href="https://www.researchgate.net/profile/Eduardo-Aguilera" target="_blank" rel="noopener" title="ResearchGate" aria-label="ResearchGate"><img src="assets/img/team/ResearchGate_icon_SVG.svg.png" alt=""></a>
+                                        <a href="https://iegd.csic.es/es/personal/eduardo-manuel-aguilera-fernandez" target="_blank" rel="noopener" title="Web" aria-label="Web"><img src="assets/img/team/web.png" alt=""></a></span>
+                                    </figcaption>
+                                </figure>
+                                <figure class="eq" tabindex="0" style="--i:2">
+                                    <div class="eq__foto"><img src="img/marc-badia.jpg" alt="Marc Badia-Mir&oacute;" loading="lazy"></div>
+                                    <figcaption>
+                                        <span class="eq__n">III</span>
+                                        <b class="eq__nom">Marc Badia-Mir&oacute;</b>
+                                        <span class="eq__inst" data-t>Universitat de Barcelona</span>
+                                        <span class="eq__campo" data-t>Historia econ&oacute;mica de Am&eacute;rica Latina</span>
+                                        <span class="eq__links"><a href="https://www.ub.edu/school-economics/researchers/badia-marc/" target="_blank" rel="noopener" title="Web" aria-label="Web"><img src="assets/img/team/web.png" alt=""></a>
+                                        <a href="https://www.researchgate.net/profile/Marc-Badia-Miro" target="_blank" rel="noopener" title="ResearchGate" aria-label="ResearchGate"><img src="assets/img/team/ResearchGate_icon_SVG.svg.png" alt=""></a>
+                                        <a href="https://orcid.org/0000-0001-5326-1819" target="_blank" rel="noopener" title="ORCID" aria-label="ORCID"><span class="about-link-text">iD</span></a>
+                                        <a href="https://webofscience.com/wos/author/record/D-8431-2011" target="_blank" rel="noopener" title="Web of Science" aria-label="Web of Science"><span class="about-link-text">WoS</span></a></span>
+                                    </figcaption>
+                                </figure>
+                                <figure class="eq" tabindex="0" style="--i:3">
+                                    <div class="eq__foto"><img src="img/helios-escalante.jpg" alt="Helios Escalante Moreno" loading="lazy"></div>
+                                    <figcaption>
+                                        <span class="eq__n">IV</span>
+                                        <b class="eq__nom">Helios Escalante Moreno</b>
+                                        <span class="eq__inst" data-t>Universidad de Granada</span>
+                                        <span class="eq__campo" data-t>Geografía y cadenas agroalimentarias; datos de empleo agrario</span>
+                                        <span class="eq__links"><a href="https://www.ugr.es/personal/helios-escalante-moreno" target="_blank" rel="noopener" title="Web" aria-label="Web"><img src="assets/img/team/web.png" alt=""></a>
+                                        <a href="https://scholar.google.com/scholar?q=%22Helios%20Escalante%20Moreno%22" target="_blank" rel="noopener" title="Google Scholar" aria-label="Google Scholar"><img src="assets/img/team/google-scholar-1.png" alt=""></a>
+                                        <a href="https://www.researchgate.net/search/publication?q=Helios%20Escalante%20Moreno" target="_blank" rel="noopener" title="ResearchGate" aria-label="ResearchGate"><img src="assets/img/team/ResearchGate_icon_SVG.svg.png" alt=""></a></span>
+                                    </figcaption>
+                                </figure>
+                                <figure class="eq" tabindex="0" style="--i:4">
+                                    <div class="eq__foto"><img src="img/alexander-urrego.jpg" alt="Alexander Urrego Mesa" loading="lazy"></div>
+                                    <figcaption>
+                                        <span class="eq__n">V</span>
+                                        <b class="eq__nom">Alexander Urrego Mesa</b>
+                                        <span class="eq__inst" data-t>Universitat de Barcelona</span>
+                                        <span class="eq__campo" data-t>Historia econ&oacute;mica y metabolismo agrario</span>
+                                        <span class="eq__links"><a href="https://webgrec.ub.edu/webpages/000005/cas/alex.urrego.mesa.ub.edu.html" target="_blank" rel="noopener" title="Web" aria-label="Web"><img src="assets/img/team/web.png" alt=""></a>
+                                        <a href="https://www.scopus.com/authid/detail.uri?authorId=57205240733" target="_blank" rel="noopener" title="Scopus" aria-label="Scopus"><span class="about-link-text">Sc</span></a>
+                                        <a href="https://orcid.org/0000-0002-8256-0321" target="_blank" rel="noopener" title="ORCID" aria-label="ORCID"><span class="about-link-text">iD</span></a></span>
+                                    </figcaption>
+                                </figure>
+                            </div>
+                        </div>
+                        <!-- "Como trabajamos": rendered on first open by js/methods/como-trabajamos.js.
+                             Its JSON is ~110 KB, so nothing here loads until the tab is chosen. -->
+                        <div class="about-section" id="about-metodos">
+                            <div id="metodos-host"><p class="pv-empty" data-t>Cargando procedencia&hellip;</p></div>
+                        </div>
+                        <div class="about-section" id="about-cobertura">
+                            <div class="coverage-summary" id="coverage-summary" data-t>Pulsa esta pesta&ntilde;a para calcular la cobertura desde los datos cargados por el visor.</div>
+                            <div class="coverage-grid" id="coverage-grid"></div>
+                        </div>
+                        <div class="about-section" id="about-publicaciones">
+                            <ol class="pub-lista">
+                                <li class="pub">
+                                    <span class="pub__a">2022</span>
+                                    <div class="pub__c">
+                                        <span class="pub__tipo" data-t>Artículo</span>
+                                        <p class="pub__t">The Open Veins of Latin America: long-term physical trade flows (1900–2016)</p>
+                                        <p class="pub__au">Infante-Amate, J., Urrego, A., Piñero, P. y Tello, E.</p>
+                                        <p class="pub__r"><i>Global Environmental Change</i>, 74, 102579</p>
+                                        <a class="pub__doi" href="https://doi.org/10.1016/j.gloenvcha.2022.102579" target="_blank" rel="noopener">doi.org/10.1016/j.gloenvcha.2022.102579 <span aria-hidden="true">&nearr;</span></a>
+                                    </div>
+                                </li>
+                                <li class="pub">
+                                    <span class="pub__a">2020</span>
+                                    <div class="pub__c">
+                                        <span class="pub__tipo" data-t>Artículo</span>
+                                        <p class="pub__t">Las venas abiertas de América Latina en la era del Antropoceno (1962–2016)</p>
+                                        <p class="pub__au">Infante-Amate, J., Urrego, A. y Tello, E.</p>
+                                        <p class="pub__r"><i>Diálogos. Revista Electrónica de Historia</i>, 21(2), 177–214</p>
+                                        <a class="pub__doi" href="https://doi.org/10.15517/dre.v21i2.39736" target="_blank" rel="noopener">doi.org/10.15517/dre.v21i2.39736 <span aria-hidden="true">&nearr;</span></a>
+                                    </div>
+                                </li>
+                                <li class="pub">
+                                    <span class="pub__a" data-t>En prensa</span>
+                                    <div class="pub__c">
+                                        <span class="pub__tipo" data-t>Capítulo de libro</span>
+                                        <p class="pub__t">Agricultural development and environmental impacts in Latin America over the past 120 years</p>
+                                        <p class="pub__au">Urrego, A., Infante-Amate, J. y Aguilera, E.</p>
+                                        <p class="pub__r" data-t>Libro y editorial por confirmar.</p>
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline">
+            <button class="tl-play" id="tl-play">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="tl-speed" id="tl-speed">4x</button>
+            <input class="tl-year-input" id="tl-year-start" type="number" title="A&ntilde;o inicio" data-t-title>
+            <div class="tl-track" id="tl-track">
+                <div class="tl-rail"></div>
+                <div class="tl-range-fill" id="tl-range-fill"></div>
+                <div class="tl-handle" id="tl-handle-from">
+                    <div class="tl-handle-label" id="tl-label-from"></div>
+                </div>
+                <div class="tl-handle" id="tl-handle-to">
+                    <div class="tl-handle-label" id="tl-label-to"></div>
+                </div>
+            </div>
+            <input class="tl-year-input" id="tl-year-end" type="number" title="A&ntilde;o fin" data-t-title>
+            <div class="tl-year" id="tl-year">2020</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span id="footer-source" data-t>Fuente: FAO &middot; FAOSTAT &middot; IIA &middot; Estad&iacute;sticas nacionales</span>
+            <div class="footer-actions">
+                <button class="footer-btn footer-about-btn about-toggle-btn" id="btn-about-footer" data-action="about" title="Acerca de la web" aria-label="Acerca de la web" data-t-title data-t-aria>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm.95 14.7h-1.9v-6.4h1.9v6.4zm0-8.2h-1.9V7.1h1.9V9z" fill="currentColor"/></svg>
+                    <span data-t>Acerca</span>
+                </button>
+                <button class="footer-btn" id="btn-link" title="Copiar el enlace que reproduce esta vista" data-t-title data-t>Copiar enlace</button>
+                <button class="footer-btn" id="btn-csv" title="Descargar en CSV los datos de esta vista" data-t-title data-t>Descargar datos</button>
+                <button class="footer-btn" id="btn-png" title="Guardar esta vista como imagen PNG" data-t-title data-t>PNG</button>
+                <button class="footer-btn" id="btn-reset" title="Volver al estado inicial del visor" data-t-title data-t>Reiniciar</button>
+                <button class="footer-btn" id="btn-fs" data-t>Pantalla completa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right panel: options, products, territories -->
+    <aside class="right-panel" id="right-panel">
+      <div class="right-panel-resizer" id="right-panel-resizer" title="Cambiar ancho del panel" data-t-title></div>
+      <button class="right-panel-close" id="right-panel-close" type="button" aria-label="Cerrar opciones" data-t-aria>
+        <span data-t>Opciones</span>
+        <strong data-t>Plegar</strong>
+      </button>
+      <div class="rp-section" id="rp-options">
+        <button class="rp-section-header" type="button" data-t>OPCIONES</button>
+        <div class="rp-section-body" id="rp-options-body"></div>
+      </div>
+      <div class="rp-section" id="rp-products" style="display:none">
+        <button class="rp-section-header" id="rp-products-header" type="button" data-t>PRODUCTOS</button>
+        <div class="rp-section-body rp-scrollable" id="rp-products-body">
+          <div class="rp-search"><input type="text" id="rp-product-search" placeholder="Buscar..." data-t-placeholder></div>
+          <div id="rp-product-list"></div>
+        </div>
+      </div>
+      <div class="rp-section" id="rp-partners" style="display:none">
+        <button class="rp-section-header" id="rp-partners-header" type="button" data-t>SOCIOS</button>
+        <div class="rp-section-body rp-scrollable" id="rp-partners-body">
+          <div class="rp-search"><input type="text" id="rp-partner-search" placeholder="Buscar socio..." data-t-placeholder></div>
+          <div id="rp-partner-list"></div>
+        </div>
+      </div>
+      <div class="rp-section" id="rp-territories">
+        <button class="rp-section-header" type="button" data-t>TERRITORIOS</button>
+        <div class="rp-section-body rp-scrollable" id="rp-territories-body">
+          <div id="rp-level-pills"></div>
+          <div class="rp-search"><input type="text" id="rp-territory-search" placeholder="Buscar pa&iacute;s..." data-t-placeholder></div>
+          <div id="rp-territory-list"></div>
+        </div>
+      </div>
+    </aside>
+</div>
+
+<script type="module" src="js/boot.js?v=20261203"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#20150d">
+<link rel="icon" href="data:,">
+<title data-t>Atlas Agrario de América Latina</title>
+<meta name="description" data-t-content="Atlas Agrario de América Latina: cultivos, ganado, tierra y comercio, país a país, año a año." content="Atlas Agrario de América Latina: cultivos, ganado, tierra y comercio, país a país, año a año.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portada/v2/style.css?v=20261201h">
+<script>
+  // Antes de pintar: si el lector pide menos movimiento, la portada llega quieta (sin dibujo de entrada ni reproducción).
+  (function () {
+    var r = document.documentElement;
+    r.classList.add("cargando");
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("quieta"); } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<main class="atlas">
+  <!-- Lomo: arriba del todo, el título y su alcance; abajo, «Entrar al atlas» y los enlaces -->
+  <aside class="lomo">
+    <header class="cabecera">
+      <h1 class="titulo"><span data-en="Agrarian">Atlas</span> <span data-en="Atlas">agrario</span> <span data-en="of">de</span> <span data-en="Latin">América</span> <span class="ocre" data-en="America">Latina</span></h1>
+      <p class="alcance" id="alcance"></p>
+      <p class="aviso-version" data-t>Versión de trabajo 1.12.0 (6 de diciembre de 2026): fijada sin sellar; el sello va en la 1.13, junto con el documento metodológico. Las fichas por país, la cobertura y la fiabilidad ya son de esta versión.</p>
+      <details class="aviso-errores">
+        <summary data-t>Errores conocidos de esta versión (9)</summary>
+        <ol>
+          <li data-t>Azúcar refinado exportado por Perú, 1955-1960: no está en esta versión (48-87 kt al año en equivalente de azúcar en bruto, según los anuarios de la FAO de 1958-1961).</li>
+          <li data-t>Aceite de algodón importado por México, 1907-1912: la fuente avisa de que incluye linaza y otros aceites vegetales desde 1906, así que esas cifras y lo estimado hacia atrás desde ellas pueden ir altos. En 1880-1899 la fibra de algodón importada va vacía, mientras su semilla lleva una estimación.</li>
+          <li data-t>Soja de Brasil, 1950-1952: la producción nacional de 1950-1951 sale por debajo de la cifra de un solo estado (Rio Grande do Sul), y en 1952 dos fuentes impresas no coinciden.</li>
+          <li data-t>Ceros sin prueba: en el comercio por partida, 541.256 ceros anteriores a 1961 no se han probado (la mayoría son partidas que las estadísticas no registran hasta 1971 o después). Hay muchos menos en el subnacional de cultivos (130.422) y en el comercio directo (35.724). Léanse como «sin dato», no como cero.</li>
+          <li data-t>Series alargadas hacia atrás con la misma cifra repetida antes de su primer dato observado: 1.535 tramos en el comercio bilateral, 135 en el subnacional de cultivos y menos de 50 en cada una de las demás tablas.</li>
+          <li data-t>Comercio bilateral con Bélgica y Luxemburgo antes de 2000: 1.378 filas de Luxemburgo aparecen junto a las de Bélgica-Luxemburgo, que ya lo incluyen. Puede haber doble cuenta.</li>
+          <li data-t>57 cifras del comercio directo marcadas como observadas no coinciden con la fuente citada (por ejemplo, el maíz de Cuba de 1923: 82.114 t frente a 2.113,9 t en la fuente).</li>
+          <li data-t>Algunas estimaciones lejos de su último dato observado no llevan aún la marca de «más allá del horizonte de relleno»: unas 9.400 casillas del comercio directo y 900 de cultivos.</li>
+          <li data-t>Las notas de las casillas solo están en español.</li>
+        </ol>
+      </details>
+      <div class="idioma" role="group" aria-label="Idioma" data-t-aria="Idioma">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button><span aria-hidden="true">·</span><button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+
+    <div class="bloque">
+      <a class="entrar" id="entrar" href="visor.html">
+        <span class="entrar-txt" data-t>Entrar al atlas</span>
+        <span class="entrar-flecha" aria-hidden="true">→</span>
+        <small class="entrar-que" id="entrarQue"></small>
+      </a>
+    </div>
+
+    <footer class="pie">
+      <p class="uso">
+        <span class="raton" data-t>Pasa por un país para leer su cifra; púlsalo para acercarte.</span>
+        <span class="dedo" data-t>Toca un país para acercarte y leer sus cifras.</span>
+      </p>
+      <p class="enlaces">
+        <a href="visor.html" data-t>Visor completo</a>
+        <a href="visor.html#view=about" data-t>Sobre el atlas</a>
+        <a href="visor.html#view=wiki" data-t>Metodología</a>
+        <span id="version"></span>
+      </p>
+    </footer>
+  </aside>
+
+  <!-- Lámina: el mapa, el panel de cifras y la línea del tiempo -->
+  <section class="lamina" aria-label="Mapa de América Latina" data-t-aria="Mapa de América Latina">
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+    <nav class="temas" aria-label="Temas del atlas" data-t-aria="Temas del atlas"><ol id="indice"></ol></nav>
+    <div class="rotulos" id="rotulos" aria-hidden="true"></div>
+    <div class="paralelo" id="paralelo" aria-hidden="true"><span id="paraleloTxt"></span></div>
+    <p class="carga" id="carga" data-t>Dibujando el mapa…</p>
+    <div class="hueco-mapa" id="huecoMapa" aria-hidden="true"></div>
+
+    <div class="panel" id="panel" aria-live="polite">
+      <div class="panel-cab">
+        <p class="anio" id="anio"></p>
+        <p class="figura" id="figura"></p>
+        <div class="leyenda" id="leyenda"></div>
+      </div>
+      <div class="clave" id="clave"></div>
+      <div class="detalle" id="detalle" hidden></div>
+      <div class="ranking" id="ranking">
+        <p class="ranking-tit" id="rankingTit"></p>
+        <div class="filas" id="filas"></div>
+      </div>
+    </div>
+
+    <div class="tiempo" id="tiempo">
+      <button type="button" class="play" id="play" aria-label="Reproducir" data-t-aria="Reproducir"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIco" d="M6 3.5l10 6.5-10 6.5z"/></svg></button>
+      <div class="pista" id="pista" role="slider" tabindex="0" aria-label="Año" data-t-aria="Año" aria-valuemin="1900" aria-valuemax="2023" aria-valuenow="1900">
+        <svg class="curva" id="curva" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="raya"></div>
+        <div class="marcas" id="marcas"></div>
+        <div class="mango" id="mango"><span id="mangoTxt"></span></div>
+      </div>
+      <p class="curva-pie" id="curvaPie"></p>
+    </div>
+
+    <div class="ficha" id="ficha" role="status" hidden></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="portada/v2/i18n_en.js?v=20261201h"></script>
+<script src="portada/v2/main.js?v=20261201h"></script>
+</body>
+</html>
